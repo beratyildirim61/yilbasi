@@ -211,6 +211,9 @@
     background: rgba(235, 76, 76, .22); border-color: rgba(255, 128, 120, .8);
   }
   #msg { min-height: 20px; margin-top: 14px; font-size: 14px; color: #ff8a7a; }
+  #vidWrap { display: none; margin-top: 14px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); background: #000; }
+  #vidWrap.show { display: block; animation: fadeIn .35s ease; }
+  #eslemVid { display: block; width: 100%; max-height: 46vh; background: #000; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .shake { animation: shake .45s; }
   @keyframes shake {
@@ -259,10 +262,13 @@
 <div id="gate">
   <div id="box">
     <div class="icon">🎄</div>
-    <div id="qStep">Soru 1 / 5</div>
+    <div id="qStep">Soru 1 / 6</div>
     <h1 id="qText">Beni en hızlı ne sinirlendirir?</h1>
     <div id="choices"></div>
     <div id="msg"></div>
+    <div id="vidWrap">
+      <video id="eslemVid" src="m.mp4" controls playsinline></video>
+    </div>
   </div>
 </div>
 <script>
@@ -2173,6 +2179,17 @@
         'Bir Delinin Hatıra Defteri'
       ],
       correct: 3
+    },
+    {
+      q: 'En iyi araba süren kimdir?',
+      options: [
+        'Ela',
+        'Dilara',
+        'Annem',
+        'Eslem'
+      ],
+      correct: 3,
+      videoOnWrong: true
     }
   ];
   const LETTERS = ['A', 'B', 'C', 'D'];
@@ -2185,6 +2202,8 @@
   const qStep = document.getElementById('qStep');
   const qText = document.getElementById('qText');
   const choicesEl = document.getElementById('choices');
+  const vidWrap = document.getElementById('vidWrap');
+  const eslemVid = document.getElementById('eslemVid');
   const hud = document.getElementById('hud');
   const hint = document.getElementById('hint');
 
@@ -2193,6 +2212,8 @@
     qStep.textContent = `Soru ${qIndex + 1} / ${QUESTIONS.length}`;
     qText.textContent = item.q;
     msg.textContent = '';
+    eslemVid.pause();
+    vidWrap.classList.remove('show');
     choicesEl.innerHTML = '';
     item.options.forEach((opt, idx) => {
       const btn = document.createElement('button');
@@ -2210,6 +2231,8 @@
     const item = QUESTIONS[qIndex];
     if (idx === item.correct) {
       busy = true;
+      eslemVid.pause();
+      vidWrap.classList.remove('show');
       btn.classList.add('correct');
       msg.textContent = '';
       setTimeout(() => {
@@ -2233,7 +2256,16 @@
     } else {
       btn.classList.add('wrong');
       setTimeout(() => btn.classList.remove('wrong'), 500);
-      msg.textContent = 'Yanlış cevap, tekrar dene!';
+      if (item.videoOnWrong) {
+        msg.textContent = '';
+        vidWrap.classList.add('show');
+        eslemVid.currentTime = 0;
+        eslemVid.play().catch(() => {});
+      } else {
+        eslemVid.pause();
+        vidWrap.classList.remove('show');
+        msg.textContent = 'Yanlış cevap, tekrar dene!';
+      }
       box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
     }
   }
