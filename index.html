@@ -178,21 +178,38 @@
   }
   #hint.show { opacity: 1; }
   #box .icon { font-size: 44px; margin-bottom: 8px; }
-  #box h1 { font-size: 20px; font-weight: 600; margin: 0 0 22px; line-height: 1.35; }
-  #pw {
-    width: 100%; box-sizing: border-box; padding: 13px 14px; font-size: 16px; color: #fff;
-    background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.2); border-radius: 10px; outline: none;
+  #qStep {
+    display: inline-block; margin-bottom: 10px; padding: 3px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    color: #f4cf72; background: rgba(244, 207, 114, .12); border: 1px solid rgba(244, 207, 114, .28);
   }
-  #pw:focus { border-color: #f2c14e; box-shadow: 0 0 0 3px rgba(242,193,78,.2); }
-  #box button {
-    margin-top: 14px; width: 100%; padding: 12px; font-size: 16px; font-weight: 600; cursor: pointer;
-    color: #1a1200; background: linear-gradient(#ffd56b, #e8a923); border: 0; border-radius: 10px;
+  #box h1 { font-size: 20px; font-weight: 600; margin: 0 0 20px; line-height: 1.38; }
+  #choices { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  #box button.choice {
+    display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 12px 14px;
+    font-size: 15px; font-weight: 500; line-height: 1.35; text-align: left; cursor: pointer;
+    color: #eef3ff; background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,224,150,.22); border-radius: 12px;
+    transition: background .2s ease, border-color .2s ease, transform .15s ease, box-shadow .2s ease;
   }
-  #box button:hover { filter: brightness(1.08); }
-  #msg { min-height: 20px; margin-top: 12px; font-size: 14px; color: #ff8a7a; }
-  #vidWrap { display: none; margin-top: 14px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); background: #000; }
-  #vidWrap.show { display: block; animation: fadeIn .35s ease; }
-  #eslemVid { display: block; width: 100%; max-height: 52vh; background: #000; }
+  #box button.choice:hover {
+    background: rgba(244, 207, 114, .16); border-color: rgba(255, 224, 145, .62);
+    transform: translateY(-1px); filter: none;
+  }
+  #box button.choice .optKey {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #1a1200;
+    background: linear-gradient(#ffd56b, #e8a923);
+  }
+  #box button.choice.correct {
+    background: rgba(46, 175, 102, .26); border-color: rgba(110, 235, 160, .85);
+    box-shadow: 0 0 20px rgba(72, 210, 128, .28);
+  }
+  #box button.choice.wrong {
+    background: rgba(235, 76, 76, .22); border-color: rgba(255, 128, 120, .8);
+  }
+  #msg { min-height: 20px; margin-top: 14px; font-size: 14px; color: #ff8a7a; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .shake { animation: shake .45s; }
   @keyframes shake {
@@ -239,18 +256,13 @@
 </div>
 <div id="hint">Gökyüzüne tıkla: havai fişek ✨</div>
 <div id="gate">
-  <form id="form" autocomplete="off">
-    <div id="box">
-      <div class="icon">🎄</div>
-      <h1>Okeyde tanıdığınız en iyi oyuncu kim?</h1>
-      <input id="pw" type="text" placeholder="Cevabını yaz..." spellcheck="false">
-      <button type="submit">Gir</button>
-      <div id="msg"></div>
-      <div id="vidWrap">
-        <video id="eslemVid" src="m.mp4" controls playsinline></video>
-      </div>
-    </div>
-  </form>
+  <div id="box">
+    <div class="icon">🎄</div>
+    <div id="qStep">Soru 1 / 5</div>
+    <h1 id="qText">Beni en hızlı ne sinirlendirir?</h1>
+    <div id="choices"></div>
+    <div id="msg"></div>
+  </div>
 </div>
 <script>
 /*
@@ -2109,48 +2121,126 @@
   });
   giftModal.addEventListener('click', e => { if (e.target === giftModal) giftModal.classList.remove('show'); });
 
-  // ---- şifre ekranı ----
+  // ---- soru ekranı ----
+  const QUESTIONS = [
+    {
+      q: 'Beni en hızlı ne sinirlendirir?',
+      options: [
+        'Mal insanlar',
+        'İnternetsizlik',
+        'Birinin aynı şeyi 50 kere sorması',
+        'Açlık'
+      ],
+      correct: 0
+    },
+    {
+      q: 'Üzüldüğümde nasıl davranırım?',
+      options: [
+        'Bok gibi',
+        'Hiçbir şey olmamış gibi davranırım.',
+        'Herkese trip atarım.',
+        'Uyuyarak sorunları çözmeye çalışırım.'
+      ],
+      correct: 0
+    },
+    {
+      q: 'En sevdiğim çizgi film hangisi?',
+      options: [
+        'Winx Club',
+        'Caillou',
+        'İbi ve Tosi',
+        'Arthur'
+      ],
+      correct: 1
+    },
+    {
+      q: 'Benim en boş yaptığım konu ne?',
+      options: [
+        'Aşk hayatım (yok)',
+        'Gelecek planlarım',
+        'Her konu',
+        'Henüz yaşanmamış olayları kafamda yaşamak'
+      ],
+      correct: 2
+    },
+    {
+      q: 'Benim hayatım bir dizi olsa adı ne olurdu?',
+      options: [
+        'Hızlı ve Öfkeli',
+        'Çok Güzel Hareketler Bunlar',
+        'Aşk-ı Memnu',
+        'Bir Delinin Hatıra Defteri'
+      ],
+      correct: 3
+    }
+  ];
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  let qIndex = 0;
+  let busy = false;
+
   const gate = document.getElementById('gate');
-  const input = document.getElementById('pw');
   const msg = document.getElementById('msg');
   const box = document.getElementById('box');
-  const vidWrap = document.getElementById('vidWrap');
-  const eslemVid = document.getElementById('eslemVid');
+  const qStep = document.getElementById('qStep');
+  const qText = document.getElementById('qText');
+  const choicesEl = document.getElementById('choices');
   const hud = document.getElementById('hud');
   const hint = document.getElementById('hint');
-  function tryUnlock(ev) {
-    ev.preventDefault();
-    const v = input.value.trim().toLocaleLowerCase('tr-TR');
-    if (v === 'berat') {
-      eslemVid.pause();
-      gate.classList.add('hide');
-      setTimeout(() => gate.remove(), 900);
-      document.body.classList.add('cinema');
-      unlocked = true;
-      finaleFired = false;
-      start = performance.now() - T_OFFSET * 1000; lastT = 0; lastNow = performance.now();
-      hud.classList.add('show');
-      hint.classList.add('show');
-      setTimeout(() => hint.classList.remove('show'), 6500);
-      setMusic(true);
-    } else if (v === 'eslem') {
+
+  function renderQuestion() {
+    const item = QUESTIONS[qIndex];
+    qStep.textContent = `Soru ${qIndex + 1} / ${QUESTIONS.length}`;
+    qText.textContent = item.q;
+    msg.textContent = '';
+    choicesEl.innerHTML = '';
+    item.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice';
+      btn.innerHTML = `<span class="optKey">${LETTERS[idx]}</span><span></span>`;
+      btn.querySelector('span:last-child').textContent = opt;
+      btn.addEventListener('click', () => handleChoice(idx, btn));
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function handleChoice(idx, btn) {
+    if (busy) return;
+    const item = QUESTIONS[qIndex];
+    if (idx === item.correct) {
+      busy = true;
+      btn.classList.add('correct');
       msg.textContent = '';
-      vidWrap.classList.add('show');
-      eslemVid.currentTime = 0;
-      eslemVid.play().catch(() => {});
+      setTimeout(() => {
+        if (qIndex < QUESTIONS.length - 1) {
+          qIndex++;
+          busy = false;
+          renderQuestion();
+        } else {
+          gate.classList.add('hide');
+          setTimeout(() => gate.remove(), 900);
+          document.body.classList.add('cinema');
+          unlocked = true;
+          finaleFired = false;
+          start = performance.now() - T_OFFSET * 1000; lastT = 0; lastNow = performance.now();
+          hud.classList.add('show');
+          hint.classList.add('show');
+          setTimeout(() => hint.classList.remove('show'), 6500);
+          setMusic(true);
+        }
+      }, 420);
     } else {
-      eslemVid.pause();
-      vidWrap.classList.remove('show');
-      msg.textContent = 'Kurulduğunu biliyorum ama doğru cevabın o olmadığını sen de biliyorsun';
+      btn.classList.add('wrong');
+      setTimeout(() => btn.classList.remove('wrong'), 500);
+      msg.textContent = 'Yanlış cevap, tekrar dene!';
       box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
-      input.select();
     }
   }
-  document.getElementById('form').addEventListener('submit', tryUnlock);
+
+  renderQuestion();
   resize();
   initFestive();
   requestAnimationFrame(frame);
-  input.focus();
 })();
 </script>
 </body>
